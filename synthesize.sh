@@ -88,11 +88,11 @@ strip_marker() {
   { grep -vE '^feature-build:[[:space:]]*' || true; }
 }
 
-# A tool's attribution footer is not a release note either. Pull-request bodies end with one (a `> [!note]` block whose
-# next line is `> Authored by … for …` (the marker in any case, as GitHub reads it), a "🤖 Generated with [Claude Code](…)" line, a claude.ai session URL), and when it
-# sits after the `## CHANGELOG` heading it is part of the section. Assembly copied it into operations' CHANGELOG.md 30
-# times before this (QA994). Only those exact shapes are left out: a note that is no attribution, and any prose that
-# merely mentions the tool, stay.
+# A tool's attribution footer is not a release note either. Pull-request bodies end with one: a `> [!note]` block
+# whose next line is `> Authored by … for …` (the marker in any case, as GitHub reads it), a
+# "🤖 Generated with [Claude Code](…)" line, a claude.ai session URL. When it sits after the `## CHANGELOG` heading it
+# is part of the section, and assembly copied it into operations' CHANGELOG.md 30 times before this (QA994). Only those
+# exact shapes are left out: a note that is no attribution, and any prose that merely mentions the tool, stay.
 strip_attribution() {
   awk '
     pending != "" {
