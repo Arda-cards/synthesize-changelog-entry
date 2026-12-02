@@ -18,6 +18,15 @@ Categories, defined in [changemap.json](.github/clq/changemap.json):
   - `Fixed` for any bugfixes.
   - `Security` in case of vulnerabilities.
 
+## [1.1.2] - 2026-12-02
+
+### Fixed
+
+- A tool's attribution footer written after a pull request's `## CHANGELOG` heading no longer
+  becomes part of the entry: a `> [!note]` "Authored by" block, a "Generated with Claude Code"
+  line and a claude.ai session link are left out, so assembly cannot copy them into the
+  release history. Any other text in the section is kept.
+
 ## [1.1.1] - 2026-08-26
 
 ### Fixed

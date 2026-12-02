@@ -88,6 +88,26 @@ strip_marker() {
   { grep -vE '^feature-build:[[:space:]]*' || true; }
 }
 
+# A tool's attribution footer is not a release note either. Pull-request bodies end with one: a `> [!note]` block
+# whose next line is `> Authored by … for …` (the marker in any case, as GitHub reads it), a
+# "🤖 Generated with [Claude Code](…)" line, a claude.ai session URL. When it sits after the `## CHANGELOG` heading it
+# is part of the section, and assembly copied it into operations' CHANGELOG.md 30 times before this (QA994). Only those
+# exact shapes are left out: a note that is no attribution, and any prose that merely mentions the tool, stay.
+strip_attribution() {
+  awk '
+    pending != "" {
+      if ($0 ~ /^>[[:space:]]*Authored by .+ for .+/) { pending = ""; next }
+      print pending
+      pending = ""
+    }
+    /^>[[:space:]]*\[![Nn][Oo][Tt][Ee]\][[:space:]]*$/                                         { pending = $0; next }
+    /^🤖 Generated with \[Claude Code\]\(https:\/\/claude\.com\/claude-code\)[[:space:]]*$/ { next }
+    /^https:\/\/claude\.ai\/code\/session_[A-Za-z0-9]+[[:space:]]*$/                 { next }
+                                                                                  { print }
+    END { if (pending != "") print pending }
+  '
+}
+
 blank() { [ -z "$(tr -d '[:space:]' <<<"${1}")" ]; }
 
 # The pull request for a ref, when the caller has not named one.
@@ -235,7 +255,8 @@ resolve_manifest() {
   # Removing the marker line leaves the blank that surrounded it, which would be
   # carried verbatim into CHANGELOG.md. Trim leading blanks so the entry starts
   # at its first category heading whichever route it came by.
-  pr_entry="$(printf '%s\n' "${pr_section}" | strip_marker | sed '/./,$!d')"
+  # The attribution footer goes the same way; the command substitution drops the blank lines it leaves at the end.
+  pr_entry="$(printf '%s\n' "${pr_section}" | strip_marker | strip_attribution | sed '/./,$!d')"
 
   # --- exactly one route -----------------------------------------------------
 

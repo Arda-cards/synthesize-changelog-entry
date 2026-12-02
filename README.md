@@ -65,6 +65,10 @@ The job needs `pull-requests: read`, and `contents: read` for the file route.
     one open pull request is an error rather than a guess.
 5. **The marker never reaches `CHANGELOG.md`.** It is read and stripped in the same place, by
     both routes, because it is configuration for the pipeline rather than a release note.
+6. **Neither does a tool's attribution footer.** A body section loses a `> [!note]` block whose
+    next line is `> Authored by … for …`, a "🤖 Generated with [Claude Code](…)" line, and a
+    line that is only a claude.ai session URL, when they sit after the `## CHANGELOG` heading.
+    Nothing else is touched: a note that is no attribution stays.
 
 ## Comments come to whoever reads this next
 

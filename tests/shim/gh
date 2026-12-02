@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# A stand-in for gh, enough for synthesize.sh's body route: no changelog files, the body in $SHIM_BODY, comments in
+# $SHIM_COMMENTS (a JSON array of {author:{login}, body}). The author of the pull request is "author".
+set -euo pipefail
+case "$*" in
+  "api repos/{owner}/{repo}/pulls/"*"/files --paginate --jq .[].filename") ;;
+  "pr view "*" --json body,author,assignees")
+    jq -n --arg body "${SHIM_BODY}" '{body: $body, author: {login: "author"}, assignees: []}' ;;
+  "pr view "*" --json comments")
+    jq -n --argjson comments "${SHIM_COMMENTS:-[]}" '{comments: $comments}' ;;
+  *) echo "shim gh: unexpected call: $*" >&2; exit 64 ;;
+esac
