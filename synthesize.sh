@@ -89,7 +89,7 @@ strip_marker() {
 }
 
 # A tool's attribution footer is not a release note either. Pull-request bodies end with one (a `> [!note]` block whose
-# next line is `> Authored by … for …`, a "🤖 Generated with [Claude Code](…)" line, a claude.ai session URL), and when it
+# next line is `> Authored by … for …` (the marker in any case, as GitHub reads it), a "🤖 Generated with [Claude Code](…)" line, a claude.ai session URL), and when it
 # sits after the `## CHANGELOG` heading it is part of the section. Assembly copied it into operations' CHANGELOG.md 30
 # times before this (QA994). Only those exact shapes are left out: a note that is no attribution, and any prose that
 # merely mentions the tool, stay.
@@ -100,7 +100,7 @@ strip_attribution() {
       print pending
       pending = ""
     }
-    /^>[[:space:]]*\[!note\][[:space:]]*$/                                         { pending = $0; next }
+    /^>[[:space:]]*\[![Nn][Oo][Tt][Ee]\][[:space:]]*$/                                         { pending = $0; next }
     /^🤖 Generated with \[Claude Code\]\(https:\/\/claude\.com\/claude-code\)[[:space:]]*$/ { next }
     /^https:\/\/claude\.ai\/code\/session_[A-Za-z0-9]+[[:space:]]*$/                 { next }
                                                                                   { print }
