@@ -19,5 +19,9 @@ clq:
 
 lint: clq super-linter
 
+# The script's tests, against a gh stand-in: bash, jq and awk only.
+test:
+	bash tests/synthesize-test.sh
+
 fix:
 	docker run -e FIX=true $(DOCKER_ARGS)
