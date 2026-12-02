@@ -57,6 +57,8 @@ expect "a note with only its Authored-by line is left out" \
 expect "a footer from a later author comment is left out" \
   "## CHANGELOG\n\n- old" "${entry}" \
   "$(jq -n --arg b "## CHANGELOG"$'\n\n'"${entry}"$'\n\n'"${note}"$'\n\n'"${generated}" '[{author: {login: "author"}, body: $b}]')"
+expect "an upper-case [!NOTE] attribution is left out (GitHub reads alert markers case-insensitively)" \
+  "## CHANGELOG\n\n${entry}\n\n> [!NOTE]\n> Authored by Claude Code (STEWARD) for jmpicnic\n" "${entry}"
 expect "a note that is no attribution stays" \
   "## CHANGELOG\n\n${entry}\n\n> [!note]\n> Read the migration guide first." "${entry}"$'\n\n> [!note]\n> Read the migration guide first.'
 expect "a footer above the CHANGELOG heading does not touch the entry" \
